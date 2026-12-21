@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Карточки: история России и мира, 1945–2026</title>
+<style>
+  :root{
+    --paper:#f4efe4;
+    --card:#fffdf7;
+    --ink:#1d2530;
+    --muted:#6d6a63;
+    --line:#ded6c4;
+    --accent:#9c3a34;
+    --shadow:0 14px 30px -20px rgba(29,37,48,.55), 0 1px 4px rgba(29,37,48,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 10% -10%, #fffaf0 0%, rgba(255,250,240,0) 60%),
+      radial-gradient(700px 380px at 100% 0%, #efe6d6 0%, rgba(239,230,214,0) 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"PT Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  .app{
+    height:100vh;height:100dvh;width:100%;max-width:920px;margin:0 auto;
+    display:flex;flex-direction:column;
+    padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  header{flex:none;display:flex;align-items:center;gap:10px;padding:2px 2px 8px}
+  .titles{min-width:0;flex:1}
+  h1{
+    font-family:"PT Serif",Georgia,"Times New Roman",serif;font-weight:600;
+    font-size:clamp(15px,4.2vw,22px);line-height:1.2;margin:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sub{display:none;margin:3px 0 0;color:var(--muted);font-size:12.5px}
+  .counter{
+    flex:none;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);
+    background:#fbf6ec;border:1px solid var(--line);border-radius:99px;padding:6px 11px;
+  }
+  .counter b{color:var(--ink);font-size:15px}
+  .chips{
+    flex:none;display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--line);background:#fbf7ee;color:var(--ink);
+    padding:8px 13px;border-radius:99px;font-size:12.5px;line-height:1;
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff8ec}
+  .stage{flex:1;min-height:0;position:relative}
+  .card{
+    position:relative;height:100%;width:100%;cursor:pointer;outline:none;
+    -webkit-user-select:none;user-select:none;touch-action:pan-y;
+  }
+  .card:focus-visible .face{box-shadow:0 0 0 3px rgba(156,58,52,.35),var(--shadow)}
+  .face{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:20px 18px;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    transition:opacity .28s ease,transform .28s ease;
+  }
+  .front{justify-content:center;align-items:center;text-align:center;padding:16px}
+  .front::before{
+    content:"";position:absolute;inset:8px;border:1px dashed #e6ddc9;border-radius:11px;pointer-events:none;
+  }
+  .back{opacity:0;transform:translateY(10px);pointer-events:none}
+  .card.is-flipped .front{opacity:0;transform:translateY(-10px);pointer-events:none}
+  .card.is-flipped .back{opacity:1;transform:none;pointer-events:auto}
+  .meta{
+    display:flex;justify-content:space-between;gap:8px;flex:none;
+    font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:6px;
+  }
+  .front .meta{position:absolute;left:18px;right:18px;top:16px}
+  .date{
+    font-family:"PT Serif",Georgia,"Times New Roman",serif;font-weight:600;
+    font-size:clamp(26px,8.5vw,46px);line-height:1.15;margin:0;max-width:17ch;
+    text-wrap:balance;
+  }
+  .hint{margin:18px 0 0;color:var(--muted);font-size:12.5px}
+  .event{font-family:"PT Serif",Georgia,"Times New Roman",serif;font-size:clamp(21px,5.8vw,30px);line-height:1.25;margin:16px 0 10px;flex:none}
+  .def{margin:0;font-size:17.5px;line-height:1.62;color:#2b333f;flex:none}
+  .meaning{
+    margin:14px 0 0;font-size:16px;line-height:1.6;color:#4a4f57;
+    border-left:3px solid #f0e2da;padding-left:11px;flex:none;
+  }
+  .meaning b{color:var(--accent);font-weight:600}
+  footer{flex:none;padding-top:10px}
+  .controls{display:flex;gap:8px;align-items:stretch}
+  .btn{
+    font:inherit;border:1px solid var(--line);background:#fffdf8;color:var(--ink);
+    min-height:50px;border-radius:13px;font-size:15px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .15s,border-color .15s,transform .1s;
+    -webkit-user-select:none;user-select:none;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.nav{flex:0 0 auto;width:56px;font-size:19px;padding:0}
+  .btn.primary{flex:1;background:var(--ink);border-color:var(--ink);color:#fff8ec;font-weight:600}
+  .btn.ghost{flex:0 0 auto;width:56px;font-size:17px}
+  .keys{display:none;margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+  .keys kbd{font-family:inherit;background:#efe7d7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px}
+  @media (min-width:700px){
+    .app{padding:22px 24px 24px}
+    .sub{display:block}
+    .face{padding:28px 30px}
+    .front .meta{left:24px;right:24px;top:20px}
+    .stage{margin:6px 0 14px}
+    .btn.nav{width:132px;font-size:14px}
+    .keys{display:block}
+  }
+  @media (max-height:560px){
+    .date{font-size:clamp(22px,7vw,34px)}
+    .hint{display:none}
+  }
+@font-face{font-family:"PT Serif";src:url("fonts/PT_Serif-Web-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"PT Serif";src:url("fonts/PT_Serif-Web-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"PT Serif";src:url("fonts/PT_Serif-Web-Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"PT Sans";src:url("fonts/PT_Sans-Web-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"PT Sans";src:url("fonts/PT_Sans-Web-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Marck Script";src:url("fonts/MarckScript-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+.era-img{display:block;width:100%;height:124px;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:2px 0 14px;flex:none;background:#efe6d6}
+.era-img[hidden]{display:none}
+@media (min-width:700px){.era-img{height:170px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="titles">
+      <h1>Карточки: история России и мира</h1>
+      <p class="sub">1945–2026 · 115 дат · нажмите на карточку, чтобы увидеть событие и объяснение</p>
+    </div>
+    <div class="counter"><b id="pos">1</b> / <span id="total">115</span></div>
+  </header>
+
+  <div class="chips" id="chips">
+    <button class="chip" type="button" data-block="all" aria-pressed="true">Все даты</button>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="card" tabindex="0" role="button" aria-pressed="false" aria-label="Карточка с датой. Нажмите, чтобы перевернуть">
+      <div class="face front">
+        <div class="meta"><span id="metaNum">№ 1</span><span id="metaBlock"></span></div>
+        <p class="date" id="frontDate"></p>
+        <p class="hint" id="hint">Загружаем карточки…</p>
+      </div>
+      <div class="face back">
+        <div class="meta"><span id="metaNum2">№ 1</span><span id="metaBlock2"></span></div>
+        <img class="era-img" id="backEra" alt="" hidden>
+        <h2 class="event" id="backEvent"></h2>
+        <p class="def" id="backDef"></p>
+        <p class="meaning" id="backMeaning"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="controls">
+      <button class="btn nav" type="button" id="prev" aria-label="Предыдущая карточка">←</button>
+      <button class="btn primary" type="button" id="flip">Перевернуть</button>
+      <button class="btn nav" type="button" id="next" aria-label="Следующая карточка">→</button>
+      <button class="btn ghost" type="button" id="shuffle" aria-label="Перемешать">⤨</button>
+    </div>
+    <div class="keys">Клавиши: <kbd>Space</kbd> перевернуть · <kbd>←</kbd> <kbd>→</kbd> листать · <kbd>S</kbd> перемешать</div>
+  </footer>
+</div>
+
+<noscript><p style="padding:16px;font-family:Arial,sans-serif">Для работы карточек нужен JavaScript — откройте файл в браузере.</p></noscript>
+
+
+<script src="app.js"></script>
+</body>
+</html>
